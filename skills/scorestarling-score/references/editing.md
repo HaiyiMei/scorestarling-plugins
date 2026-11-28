@@ -96,7 +96,9 @@ Printed marks are objects of their own, as in a notation program: tempo and expr
 (rit., a tempo), rehearsal marks (A, A6), metronome marks, dynamics, hairpins and fermatas, each
 with an ID in `get_score` `marks`. Use `add_mark`, `update_mark`, `move_mark` and `delete_mark`
 when the user asks for a mark, or when one text is doing two jobs, instead of rewriting the
-score.
+score. To extend an 8va, use `move_mark` with its `mark_id` and the last covered `end_note_id`.
+Check the written span and sounding pitches first, then look at the saved span. A mark can
+report the right endpoint while the printed line ends on a different note.
 
 Example: a section "A6" where the music returns to tempo is two marks on the same note, printed
 stacked, never one text "A6 · a tempo":
@@ -141,10 +143,11 @@ previous layout. Fields left out keep their values; `null` puts one back to its 
 
 - Read first: the `get_score` overview's `layout` lists each page's lines (`[{"page":1,"systems":["1-3","4-6"]}]`)
   and `settings.page_layout` the choices in force.
-- Two pages that look even: equal bars per line and a page break where the second page should start
-  (18 bars: `bars_per_system: 3`, `page_breaks: ["10"]`).
-- Fewer pages: lower `staff_size` a little, or the spacing, before squeezing more bars on a line.
-- Then look at the pages (`review_score` with a page): dense bars, 8va lines and text marks need room.
+- Keep more room for dense bars and those with pedal, lyrics or other marks. Start a new system
+  before a crowded passage. Choose page breaks at playable turns and judge the space at the bottom
+  after rendering. Use `system_spacing` to distribute the lines when a page has room.
+- Check the printed page at the intended paper size. Keep the staff readable when fitting fewer pages.
+  Review the densest system before accepting the new layout.
 - The renderer reads no `<print>`, `<scaling>` or `<system-layout>` from the MusicXML; line and page
   breaks written into an edited copy are taken over, nothing else. `reengrave` writes the notes again
   from the recording (rhythm spelling and IDs can change): it is not a layout tool. No export to
