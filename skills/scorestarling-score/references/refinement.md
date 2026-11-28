@@ -204,8 +204,11 @@ cannot establish the saved page breaks. Check dense passages and page turns. Che
 not only pitch numbers: MusicXML `pitch/alter` controls pitch, while a renderer may need an explicit
 `accidental` to print the sign. A natural pitch against a sharp/flat key signature needs a visible
 cancellation unless the current staff/bar state already supplies it. Follow that state through
-voices, octaves, key changes and ties; verify the rendered glyph against XML and playback. Do not
-patch one visible symbol without checking its musical scope. Check clefs, stems, beams, ties,
+voices, octaves, key changes and ties; verify the rendered glyph against XML and playback.
+For piano glissandi, judge the endpoints, direction and keys from the recording, source score or
+the user's instruction. Print both lines for a down-and-up passage. Keep a technique label if it
+helps distinguish the intended keys. Preserve an authored cross-staff beam when touching nearby notes.
+Check a visible symbol in its musical scope. Check clefs, stems, beams, ties,
 expression, clipping and ledger lines. Structural validity does not establish PDF/XML agreement.
 
 For programmatically edited MusicXML, check IDs/attacks, explicit beams and chord boundaries before
@@ -213,6 +216,8 @@ uploading. An octave or clef direction belongs before or after a complete chord,
 base note and following `<chord/>` members. End octave lines after the last covered tie segment and
 put a final fermata on the sounding ending, not on every tied head. Verify actual rendered positions;
 cursor/offset handling and notation checks alone do not prove an octave line prints correctly.
+For pedal placement, compare the print against the existing press and release times before
+changing any pedal events. A crowded release and press may only need more space on the line.
 
 The read-only helper gives compact notation findings and optional before/after attack-ID differences:
 
