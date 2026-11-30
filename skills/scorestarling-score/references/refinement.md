@@ -82,6 +82,21 @@ rewrite is needed, inspect a representative phrase, its return and the ending lo
 the coherent round. Still read the complete score and proof every final page; these early checks
 prevent rework, not replace full coverage. Keep unresolved source notes explicit.
 
+## Review written duration throughout the requested scope
+
+For a full-score polish, treat the user's selected bars as examples unless they limit the edit.
+Read both hands section by section. Compare each melody with its returns and review places where
+short values leave rests, tied fragments replace a simple value, or a note remains written past a
+phrase boundary. Include a contrasting texture and the ending. Use the
+[written note values](good-score.md#written-note-values) guidance to decide which gaps are real.
+Keep a compact record of changed spans, deliberate rests and uncertain readings. Apply the
+supported changes together in the existing score.
+
+Preserve attacks, pitches and the original recording when the request covers written lengths only.
+On a score-based revision, a corrected written duration also changes the synthesized release.
+Compare saved attacks and releases and inspect the exported print before claiming preservation or
+completion. A zero-issue structure check can still pass a plausible-looking but musically wrong rest.
+
 ## Engrave piano details in MusicXML
 
 - **Glissandos.** Verovio can draw pitched playback notes with `print-object="no"` as solid

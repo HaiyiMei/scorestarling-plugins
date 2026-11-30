@@ -78,7 +78,8 @@ through every change to the transcription as it came.
   played note. Leave suspected additions, deletions and repitches as leads or previews.
 - **Deeper polish (Tier 3).** On request, review the passages in scope and read
   [refinement.md](references/refinement.md) before the first rewrite. Settle the source version,
-  pulse and notation layout together. Check proposed note changes against the recording.
+  pulse and notation layout together. Review [written note values](references/good-score.md#written-note-values)
+  across the requested scope, including parallel phrases. Check proposed note changes against the recording.
 - **Solo piano and video polish.** Use `review_score(check="watch")` on contrasting beats and
   sections to verify which hand plays. Follow [refinement.md](references/refinement.md) for
   cross-staff beams, inline clefs and glissandos, then proof zoomed passages on ScoreStarling's

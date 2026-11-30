@@ -254,6 +254,22 @@ make without being asked is the host's call (in a chat app, [chat-hosts.md](chat
     the mix, so propose dynamics as a preview and let the user's ear decide. Apply clear timing
     evidence with `add_mark` when the user asked for marks.
 
+## Written note values
+
+Treat estimated key releases as evidence about articulation. Choose the written duration from the
+meter, the next attack in the same voice, the harmony and phrase, and any matched reference. Compare
+the original, its returns and an octave-doubled version before interpreting differing detected
+releases as different rhythms. Check the recording for a real break, detached chord, new attack or
+independent sustained line where those interpretations differ.
+
+For example, in 3/4, a continuous melody that moves from one downbeat to the next usually reads as
+dotted half notes. A detector may give one of those notes as a quarter followed by a half rest and
+another as a half followed by a quarter rest. Use the dotted half where the phrase supports the
+three-beat value. Keep the shorter note and rest when the break is musically intentional. Write an
+articulation where the phrase has a clear rhythmic value but its touch is short. Keep real breaths,
+articulated accompaniment, pickups and syncopations. Use one conventional value when it fits the
+beat grouping, and a tie where it clarifies the beat or continues through a bar line.
+
 ## Keeping a record
 
 For each correction, note the bars and note IDs, what you observed, the evidence for and
