@@ -37,11 +37,22 @@ or the existing MusicXML note IDs. Other bars stay in place; undo restores the c
 Inspect reported repitches and boundary ties, re-read the saved bars, and proof their pages.
 The playback-basis and source-evidence checks below still apply to a compact bar edit.
 
+With a mid-bar clef, `read_bars(format="abc")` can return "These bars could not be written as ABC".
+Use `format="musicxml"` on MCP. Web Starling's bar tools use ABC only: use `copy_to_sandbox`,
+edit the MusicXML with Python, then use `upload_link` and
+`revise_score(sandbox_file_id=...)` at the original revision.
+
+Cross-staff beams need a shared `<voice>`, explicit `<stem>up</stem>` below and
+`<stem>down</stem>` above, and enough `staff_spacing` in `edit_score` `layout` (try 12 to 16).
+Put a mid-bar `<attributes><clef>` inline immediately before the affected voice's note or chord.
+Keep it out of cursor jumps made with `<forward>` or `<backup>` and break the beam at the clef.
+See [refinement.md](refinement.md#engrave-piano-details-in-musicxml) for proofing and dense beats.
+
 ## An edited copy: revise_score
 
 For a whole-file round, or notation the exposed bar tools cannot represent:
 
-1. `export_score` with `format=editing_copy` for the current revision, once for the whole round
+1. Call `export_score` with `format="editing_copy"` and the required `revision` for the whole round
    (the changes you are about to save or preview together). It is the score's MusicXML for your
    own edits: it works on every opened score and is saved back into the same score, so it is not
    a download for the user. Never present it as one or link it as a file; when the user asks for

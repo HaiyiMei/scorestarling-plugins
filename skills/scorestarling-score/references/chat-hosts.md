@@ -259,55 +259,29 @@ including a band's original notation, is the starting point; the goal is a faith
 playable score of what this recording's player played, and undo steps back through every change
 to the transcription as it came. Review and edits use no credits.
 
-Review it in the passes of [review.md](review.md): **read** the whole score as text,
-**listen** again to the most suspicious passages (and, for a video, **watch** the player there),
-**look** at every page, and **proof** the result after your changes. `review_score`'s `check`
-picks the evidence (`listen`, `watch`, `structure`). Then report.
+**Default cleanup (Tier 2).** Run `review_score` and make one bounded round of clear notation
+fixes with `edit_score`. Check key, clefs, empty staves, voices and page crowding. Fix meter,
+pickups or rhythm only when returning phrases settle the grid and every played note is preserved.
+For a video, use `check=watch` on contrasting beats and sections, and `set_staff` for obvious
+swaps the frames confirm. Keep proposed additions, deletions or pitch changes in a preview
+(`preview_score_edit` or `revise_score(preview=true)`) for the user to accept.
 
 **The panel.** Reuse the panel this job returned: the upload panel turns into the score. Never
 claim the user sees it from `panel_prepared` alone. Call `open_score` once only if no score or
 upload panel for this score has been returned in the conversation; open it again only after a
 reported display failure or a new request to see it. Later edits update the open panel.
 
-**Fix what is clear, in the same score.** Decide each change by what it touches:
+**Deeper polish (Tier 3).** When the user requests it, work passage by passage with
+[review.md](review.md) and [refinement.md](refinement.md). Compare doubtful notes and hand
+assignments against the source and proof zoomed passages on ScoreStarling's saved render.
+Save corrections within the user's request as undoable edits. Keep additional musical
+proposals in a preview.
 
-| The change touches | How |
-| --- | --- |
-| Engraving only: clefs, spelling, beams, voices and stems, rests, ties between the same notes, empty staves, labels | Apply directly: `edit_score` where it has the operation, otherwise the MusicXML saved with `revise_score` (step 6) |
-| The staff a note is on | Directly when its role (tune, figure, bass) shows where it belongs, never by pitch alone; otherwise a preview |
-| The meter, tempo or bar lines, keeping every played note (`set_meter`, `rewrite_rhythm`, `rebeat` for a wrong tracked beat, `rebar_pickup`), once the returning phrases show them | Apply directly and say what changed: the user asked for a playable score |
-| Notes: a missed note, an extra one, a pitch, a duration, a shifted passage | One preview the user accepts in the panel: `revise_score` with `preview=true`, or `preview_score_edit` for one operation |
-| A consequential choice the evidence cannot settle | Your one question |
-
-- A request to check the score ("how did it come out?", "have a look") covers the direct fixes;
-  changes to notes stay previews. When the user asked you to change the notes ("fix the wrong
-  notes", "tidy the hands", "make it playable"), apply the changes within that request directly as
-  a new version, removals included, and say what you removed; undo restores the previous one.
-- Put related changes into one preview and say which are least certain, so the user can ask you
-  to drop them; a notation fix that depends on a proposed bar-line change goes into
-  that preview. Tempo, meter and downbeat checks are in
-  [review-tools.md](review-tools.md).
-
-**Report** briefly, in the user's language: the key, meter and tempo (an estimate when it was
-detected) and the choice used, with any retuning or excerpt the status names; what you changed
-and why, and that undo takes it back; what you propose and why (the suggestion waiting in the
-panel); and the bars to listen to, with what the page shows there and what to listen for. Say
-what you checked, whether a listening check was available, and what still needs an ear, rather
-than counts or diagnostics: "Some notes can't be edited one by one yet" rather than talk of
-bindings. Ask at most one question, and only about a consequential choice the evidence leaves
-open, such as where the first downbeat falls. If the status gives advice, or the user hears
-missing notes, offer another choice: solo piano for a piano, a band (uses credits, price
-shown first) for several instruments. With the user's yes, `transcribe_music` with its `score_id`
-makes that new score from the same recording; the first score stays and nothing is uploaded again.
-
-**Don't stop at a draft.** A reply that says "this is a first draft; the meter and the ending are
-still doubtful" and stops leaves the user to work out what to ask. Keep fixing in the same turn
-whatever the request covers (a request for a score covers its meter, bar lines, hands and
-engraving), then end with the one next step, offered so the user can accept it in a word:
-"The left hand's octaves are in the right hand in bars 5-8; shall I move them?", "Shall I rewrite it
-in 4/4 with swing eighths?" Only a choice the evidence cannot settle waits for the user. This holds
-for every later reply too: a problem you name and do not fix (a question answered from the frames
-that shows the score's hands are wrong at the end) is fixed, or offered as that one step.
+**Report** in the user's language. Name the written key and signature, meter, estimated tempo,
+and the transcription choice, including retuning or an excerpt when relevant. Say what you
+cleaned up, that undo takes it back, what stays uncertain and what to listen for in those bars.
+Offer one concrete next step, such as checking the notes and hands in the ending, proofing
+the dense print layout, or using `agent_transcription` where offered with the required consent.
 
 ## 6. Change the score in place
 
@@ -407,7 +381,7 @@ Poll get_upload_status(job_id, wait_seconds=20) in this turn until terminal; nev
 
 recover_pro_result queues only a saved Pro result or accepted official job ID, without a new transcription or quota reservation. Poll the same job afterward. Unknown submissions stay held for manual review; never create a replacement to recover them. Provider progress and provisional note counts can change; even 96% is processing. Use only the completed score for review/export. provider_output.musicxml_optimized is true only when the provider actually reports optimization; absent/false is not optimized. Original supplier exports are initialization artifacts.
 
-After transcription, review the whole score before replying, in passes. Recheck uncertain passages against the recording and any matched reference. Read: review_score text=true, image=false (then the bars it names next) and decide from the music what this piece is (its texture and lines, who plays what, meter, phrases and which return), since no layout is a default; then list every bar and beat where a phrase returns and mark returns on other beats or with other rhythms, follow each staff's figure bar by bar and note where it breaks off, and note notes that fit no line. When the figure changes density, count attacks between recurring bass or phrase anchors in recording seconds before choosing subdivisions. Listen: review_score check=listen (or listen_score if listed separately) on the few most suspicious passages to confirm or rule them out. Watch: when the recording is a video (an upload or a video page), review_score check=watch (or watch_score if listed separately) on the bars where hands, staves or who plays a line are in doubt, and set_staff the notes the frames show in the other hand (its struck ids); never fetch the recording or its video yourself. Look: review_score check=proof shows saved pages together; continue at next_page. Otherwise inspect the exported PDF. A measures picture reflows an excerpt. A beat confirmed in one passage supports a local rewrite. Before a global rewrite, verify it at a return and a contrasting section in the recording. Keep unresolved sustains. Proof every affected page at the final saved revision. In the final proof set compare_revision to the pre-edit revision to verify MIDI onsets, releases and velocities; undo or repair unintended changes before delivery. Judge with the scorestarling-score skill's good-score reference when installed. A transcription is a first draft: do not call it fine from samples. Fix clear, evidence-backed problems in this same score yourself, without asking (edit_score, or revise_score where it cannot): engraving-only fixes, and a meter, tempo or bar lines that keep every played note once the returning phrases show them, directly. Save explicit corrections in place; preview note changes you are proposing yourself. Name the bars of likely ones and what to listen for; say what you changed and why (undo restores it). single_line suggests voices:1, not line:single. line:single deletes notes and shortens holds in playback: require explicit reduction intent. Inspect saved reengrave choices; merge supported options, then clefs; re-read IDs and validate. doubtful_notes gives Basic Pitch confidence only. source_note_evidence adds limited independent listening leads for single lines, with current IDs and source spans; inspect the original passage before any note correction. Neither is an accuracy verdict; unavailable/empty proves nothing. Report the choice used (one instrument or voice, solo piano or a band), instrument, key (as the score text names it, with its signature; a heard key said apart), meter, tempo/source, retuning/excerpt, changes, uncertain bars and rhythm leads; confirm estimated tempo/downbeat from source evidence; ask only when a consequential choice remains unclear. Finish supported repairs before reporting. Read back the current revision and distinguish a saved edit from a pending preview. Transcribing a score again needs authorization; undo restores the prior revision. Answer briefly in the user's language. Explain effects in plain words; never relay tool/field names, revision numbers or editing bindings.
+After transcription, run review_score and make one bounded pass of clear notation fixes with edit_score. Clean up key, clefs, empty staves, noisy voices and crowding. Fix meter, pickups or rhythm only when the returning phrases settle the grid and every played note is preserved. For a video upload or link, sample contrasting beats and sections with check=watch (or watch_score if exposed). Use set_staff on clear hand swaps confirmed by the frames. A pattern from one to four bars is evidence only for the bars checked. Use only the authorized recording tools. Keep proposed additions, deletions and pitch changes as previews. For deeper polish on request, work passage by passage with the installed scorestarling-score review, good-score and refinement references. Check phrase returns and contrasting sections before global rhythm edits. Listen to doubtful bars against the recording or matched reference. Confidence and source_note_evidence are leads. Keep unresolved sustains. single_line suggests voices:1. line:single deletes notes and shortens playback holds, so require explicit reduction intent. Save requested corrections in place and verify retained performance with compare_revision where appropriate. Proof affected pages on the saved ScoreStarling render. Zoom with review_score(measures=...) and inspect high-resolution crops of the saved pages or exported PDF for dense bars, cross-staff beams, mid-bar clefs, glissandos, pedal swaps and 8va ends. Full-page thumbnails and external renders are insufficient for visual proof. Read back the saved revision and distinguish edits from previews. Report in plain words what you cleaned up and that undo restores it, the transcription choice, instrument, written key and signature, meter, estimated tempo, retuning or excerpt if relevant, and uncertain bars. End with one concrete offer to polish a passage or start the careful version (agent_transcription where offered and only with the required consent).
 
 A provider result is an editable starting score, not a publication-ready verdict. Reuse the provider's available detection, notation and original exports before inventing replacement processing. Keep the original and reversible revisions. Work toward accurate, clear, playable notation: check coverage, instrument assignment, pitches, rhythm, meter, voices, clefs, ties and spacing against the recording or written source. Inspect every exported page, including page turns and dense passages. Use get_score, review_score (with its checks), previews and edit_score for evidence-based corrections within the user's request; no guessed deletions or merges. Structural checks and MIDI hashes do not prove musical accuracy. Choose style/texture hypotheses from full phrases and source evidence: opening rests, offbeat harmony, three voices, crossing hands, ornaments, swing and rubato can be genuine; no fixed rhythm ratios or left-hand eighth-note template. Separate performance, structure, notation and authorized arrangements. Keep a faithful master for learner reductions. Say what was actually listened to and what remains uncertain; report accuracy, readability and playability separately. Pro is powered by Mirelo: its original PDFs (original_pdf is the full score unless one part or tab is selected, with tuning source; original_scores the ZIP) engrave the unedited result only, exclude later edits (then call them the original) and are not a claim of final quality.
 
