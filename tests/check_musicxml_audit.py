@@ -63,6 +63,63 @@ class Audit(unittest.TestCase):
             self.assertEqual(helper.inspect(bad)[0]['unsafe']['examples'][0]['kind'], 'direction_inside_chord')
             self.assertEqual(helper.inspect(good)[0]['unsafe']['count'], 0)
 
+    def test_hidden_pitched_notes_are_nonfatal_and_keep_their_attacks(self):
+        hidden = note('gliss').replace('<note ', '<note print-object="no" ')
+        rest = hidden.replace('<pitch><step>C</step><octave>4</octave></pitch>', '<rest/>').replace(
+            'id="gliss"', 'id="rest"'
+        )
+        path = self.write('hidden.musicxml', score(hidden + rest))
+        report, attacks = helper.inspect(path)
+        self.assertEqual(report['warnings']['examples'], [
+            {'kind': 'hidden_pitched_notes', 'part': 'P1', 'measure': '1', 'id': 'gliss'},
+        ])
+        self.assertEqual(set(attacks), {'gliss'})
+        result = subprocess.run([sys.executable, str(SCRIPT), str(path)], check=False, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)['after']['warnings']['count'], 1)
+
+    def test_only_cross_staff_beams_warn_about_missing_stems(self):
+        begin = note('upper').replace('</note>', '<stem>down</stem><beam number="1">begin</beam></note>')
+        end = note('lower').replace('</note>', '<beam number="1">end</beam></note>')
+        cross_staff = end.replace('<staff>1</staff>', '<staff>2</staff>')
+        missing = self.write('missing.musicxml', score(begin + cross_staff))
+        report, _ = helper.inspect(missing)
+        self.assertEqual(report['warnings']['examples'][0]['kind'], 'cross_staff_beam_without_stem')
+        self.assertEqual(report['warnings']['examples'][0]['note_ids'], ['lower'])
+        self.assertEqual(report['warnings']['count'], 1)
+        for label, last in (
+            ('same_staff', end),
+            ('with_stem', cross_staff.replace('<beam', '<stem>up</stem><beam')),
+        ):
+            good = self.write(label + '.musicxml', score(begin + last))
+            self.assertEqual(helper.inspect(good)[0]['warnings']['count'], 0)
+
+    def test_mid_bar_clef_warns_on_cursor_jumps_or_unbroken_beams(self):
+        clef = '<attributes><clef><sign>G</sign><line>2</line></clef></attributes>'
+        forward = '<forward><duration>2</duration></forward>'
+        backup = '<backup><duration>2</duration></backup>'
+        first, second = note('first', duration=4), note('second')
+        beamed_first = first.replace('</note>', '<beam>begin</beam></note>')
+        beamed_second = second.replace('</note>', '<beam>end</beam></note>')
+        for label, body, reason in (
+            ('forward', forward + clef + second, 'cursor_jump'),
+            ('backup', first + backup + clef + second, 'cursor_jump'),
+            ('beam', beamed_first + clef + beamed_second, 'unbroken_beam'),
+        ):
+            path = self.write(label + '.musicxml', score(body))
+            warning = helper.inspect(path)[0]['warnings']
+            self.assertEqual(warning['count'], 1)
+            self.assertEqual(warning['examples'][0]['kind'], 'mid_bar_clef_issue')
+            self.assertEqual(warning['examples'][0]['reason'], reason)
+        for label, body in (
+            ('inline', first + clef + second),
+            ('bar_start', first + backup + backup + clef + second),
+            ('other_staff', beamed_first + clef.replace('<clef>', '<clef number="2">') + beamed_second),
+            ('split_beams', beamed_first + beamed_second + clef + note('third')),
+        ):
+            path = self.write(label + '.musicxml', score(body))
+            self.assertEqual(helper.inspect(path)[0]['warnings']['count'], 0)
+
     def test_tie_heads_are_not_removed_attacks_and_resolution_is_inherited(self):
         body = score(
             note('held', duration=2) + note('tail', duration=2, extra='<tie type="stop"/>') + note('next', 'D')

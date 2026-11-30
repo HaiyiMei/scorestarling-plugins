@@ -31,10 +31,38 @@ def read(path):
     return root
 
 
+def check_beam(note, voice, staff, grace, active, warnings, location):
+    # The primary beam defines the group. Secondary hooks do not start or end it.
+    beam = next((beam.text for beam in note.findall('beam') if beam.get('number', '1') == '1'), None)
+    lane = (voice, grace)
+    if beam == 'begin':
+        active[lane] = ([], [])
+    if beam not in ('begin', 'continue', 'end') or lane not in active:
+        return
+    notes, clefs = active[lane]
+    notes.append((staff, note))
+    if beam != 'end':
+        return
+    del active[lane]
+    staves = {staff for staff, _ in notes}
+    missing = [note.get('id') for _, note in notes if not note.findtext('stem', '').strip()]
+    if len(staves) > 1 and missing:
+        warnings.append({
+            **location, 'kind': 'cross_staff_beam_without_stem', 'voice': voice,
+            'staves': sorted(staves), 'note_ids': missing[:8],
+        })
+    for at, staff in clefs:
+        if staff in staves:
+            warnings.append({
+                **location, 'kind': 'mid_bar_clef_issue', 'reason': 'unbroken_beam',
+                'staff': staff, 'voice': voice, 'beat_offset': str(at),
+            })
+
+
 def inspect(path):
     root = read(path)
     counts = Counter()
-    unsafe, unbeamed, missing_ids = [], [], []
+    unsafe, warnings, unbeamed, missing_ids = [], [], [], []
     attacks, ids = {}, set()
     for part in root.findall('part'):
         divisions = Fraction(1)
@@ -44,18 +72,31 @@ def inspect(path):
             location = {'part': part.get('id'), 'measure': measure.get('number')}
             cursor, chord_at, boundary = Fraction(0), None, False
             lanes = defaultdict(list)
+            active_beams = {}
+            cursor_jump = False
             for element in measure:
                 if element.tag == 'attributes':
                     divisions = Fraction(element.findtext('divisions', str(divisions)))
                     if divisions <= 0:
                         raise ValueError('MusicXML divisions must be positive')
-                    boundary |= element.find('clef') is not None
+                    clefs = element.findall('clef')
+                    boundary |= bool(clefs)
+                    for clef in clefs if cursor > 0 else ():
+                        staff = clef.get('number', '1')
+                        if cursor_jump:
+                            warnings.append({
+                                **location, 'kind': 'mid_bar_clef_issue', 'reason': 'cursor_jump',
+                                'staff': staff, 'beat_offset': str(cursor),
+                            })
+                        for _, clef_positions in active_beams.values():
+                            clef_positions.append((cursor, staff))
                 elif element.tag == 'direction':
                     boundary |= element.find('direction-type/octave-shift') is not None
                 elif element.tag in ('backup', 'forward'):
                     duration = Fraction(element.findtext('duration', '0')) / divisions
                     cursor += duration * (-1 if element.tag == 'backup' else 1)
                     chord_at, boundary = None, False
+                    cursor_jump = True
                 elif element.tag == 'note':
                     counts['noteheads'] += 1
                     ident = element.get('id')
@@ -81,6 +122,10 @@ def inspect(path):
                             cursor += duration
                     pitch = element.find('pitch')
                     voice, staff = element.findtext('voice', '1'), element.findtext('staff', '1')
+                    cursor_jump = False
+                    check_beam(element, voice, staff, grace, active_beams, warnings, location)
+                    if pitch is not None and element.get('print-object') == 'no':
+                        warnings.append({**location, 'kind': 'hidden_pitched_notes', 'id': ident})
                     if not grace and not chord:
                         lanes[(staff, voice)].append((at, duration, element))
                     counts['rests'] += element.find('rest') is not None
@@ -122,6 +167,7 @@ def inspect(path):
     return {
         'summary': dict(counts),
         'unsafe': examples(unsafe),
+        'warnings': examples(warnings),
         'unbeamed_short_runs': examples(unbeamed),
         'attacks_without_ids': examples(missing_ids),
     }, attacks

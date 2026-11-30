@@ -68,7 +68,9 @@ of an octave figure, where hands cross, who of a band plays a line. Call `review
 picture of frames, each just after an attack and labelled with its bar, beat and time, and per frame
 the written notes struck there (staff, name, ID), so a note on the wrong staff shows as a hand that
 isn't where the score puts it. Ask for fewer `columns` to see each frame larger, and `crop` to the
-keyboard or the fretboard (`[0, 0.5, 1, 1]` is the lower half). A video page's pictures are fetched
+keyboard or the fretboard (`[0, 0.5, 1, 1]` is the lower half). Sample contrasting beats and
+sections, including wide arpeggios, at different bars or recording times. A hand pattern from one
+to four bars applies only to the passages the frames confirm. A video page's pictures are fetched
 again the first time, which takes a few seconds; never fetch the recording or its video yourself
 (yt-dlp, a browser): `review_score` hears and watches the score's own. What a frame shows is
 evidence for staves and hands; pitches still come from listening. Act on it: `set_staff` the notes
@@ -80,7 +82,10 @@ that change.
 
 Read the saved revision and page count with `get_score`. When the host offers `page`, use
 `review_score` with that revision and each printed page number. Otherwise inspect the exported PDF.
-Use `measures` for a close look at an excerpt; its line breaks can differ from the printed page. Judge each page as an engraver would: clefs and ledger lines,
+Use `review_score(measures="…")` for a zoomed excerpt. It can reflow, so also inspect high-DPI
+crops of ScoreStarling's own saved pages to judge collisions in their printed positions.
+Full-page thumbnails and external renders such as MuseScore are insufficient for approval.
+Judge each page as an engraver would: clefs and ledger lines,
 spelling, beams, voices and stems, rests, ties, collisions, spacing and labels. Inspect each
 suggested operation before using it, as "Suggestions" in
 [review-tools.md](review-tools.md) says.
@@ -89,6 +94,9 @@ suggested operation before using it, as "Suggestions" in
 
 After changes, look at the pages as the user will read them: `review_score`
 pictures of the new revision (or of the preview), every page after a round of changes, or the
-pages a local fix touched. Check that each fix landed and nothing got worse (collisions, clef
-changes, broken ties, bar lengths). Run `review_score` with `check=structure` on a saved
+pages a local fix touched. Zoom into dense passages, cross-staff beams, mid-bar clefs,
+glissandos, pedal swaps and `8va` ends on the saved ScoreStarling render. Use measure views to
+inspect the notation and high-resolution crops of printed pages or the exported PDF to check
+actual spacing. Check that each fix landed and nothing got worse (collisions, broken ties,
+bar lengths). Run `review_score` with `check=structure` on a saved
 revision (for a preview, read the `structure` in its review), and undo whatever made it worse.

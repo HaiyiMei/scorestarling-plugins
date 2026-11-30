@@ -1,6 +1,6 @@
 ---
 name: scorestarling-score
-description: Turns a recording into an editable, playable ScoreStarling score, then reviews, corrects, arranges and delivers it. Use it whenever someone wants sheet music, a score, jianpu, MIDI or MusicXML from audio or video (an attached file, a voice memo, a song they play or sing, a YouTube, Bilibili or other link); asks how a transcription came out or wants it checked, corrected, simplified or arranged; wants a score's meter, pickup, hands, voices or wrong notes fixed; wants to open, edit, show as jianpu or download an existing ScoreStarling score; gives a ScoreStarling invitation link or code; or asks about a band transcription's price, opening the whole of a previewed piece, downloads, credits or limits. Written music (sheet music, score files, ABC, music typed in chat, notation readable in a video) goes to scorestarling-notation.
+description: Turns a recording into an editable, playable ScoreStarling score, then reviews, corrects, arranges and delivers it. Use it whenever someone wants sheet music, a score, jianpu, MIDI or MusicXML from audio or video (an attached file, a voice memo, a song they play or sing, a YouTube, Bilibili or other link); asks how a transcription came out or wants it checked, corrected, simplified or arranged; wants to polish an existing draft or fix its meter, pickup, piano hand or staff allocation, voices, wrong notes, cross-staff beaming, clefs, pedal, 8va, glissandos, engraving or print layout; wants to open, edit, show as jianpu or download an existing ScoreStarling score; gives a ScoreStarling invitation link or code; or asks about a band transcription's price, opening the whole of a previewed piece, downloads, credits or limits. Written music (sheet music, score files, ABC, music typed in chat, notation readable in a video) goes to scorestarling-notation.
 ---
 
 # From a recording to a reviewed, editable score
@@ -72,10 +72,17 @@ service's output, including a band's original notation, is the starting point; t
 faithful, clear, playable score of what this recording's player played, and undo steps back
 through every change to the transcription as it came.
 
-- For piano with fragmented rhythms, overlapping voices or a staff layout to change, read
-  [refinement.md](references/refinement.md) **before the first rewrite**. Settle the source version,
-  pulse and notation layout together, then make one coherent round; cleanup is part of the score,
-  not a task left for the user to request after receiving the draft.
+- **Default cleanup (Tier 2).** Run one bounded pass with `review_score`. Fix clear key, clef,
+  empty staff, voice and layout issues, and settle the meter or rhythm grid only when returning
+  phrases support it. Use `set_staff` for obvious hand swaps confirmed in video. Keep every
+  played note. Leave suspected additions, deletions and repitches as leads or previews.
+- **Deeper polish (Tier 3).** On request, review the passages in scope and read
+  [refinement.md](references/refinement.md) before the first rewrite. Settle the source version,
+  pulse and notation layout together. Check proposed note changes against the recording.
+- **Solo piano and video polish.** Use `review_score(check="watch")` on contrasting beats and
+  sections to verify which hand plays. Follow [refinement.md](references/refinement.md) for
+  cross-staff beams, inline clefs and glissandos, then proof zoomed passages on ScoreStarling's
+  saved pages.
 - **Evidence, not verdicts.** Tool findings are leads to check. A clean validation, preserved
   MIDI, fewer notes or a tidier page do not prove the notes are right. Say what you checked and
   what still needs an ear.
@@ -85,7 +92,7 @@ through every change to the transcription as it came.
   notes into the line they could belong to. Report real differences with locations and certainty,
   rather than a list of checks or warnings. An unresolved pickup question does not replace these
   comparisons.
-- **Review in passes**, each with its own evidence: **read** the whole score as text, **listen**
+- **For deeper review, work in passes**, each with its own evidence: **read** the whole score as text, **listen**
   again to the most suspicious passages (and, for a video, **watch** the player there), **look** at
   every page, and **proof** the result after your changes, as
   [references/review.md](references/review.md) describes. What a good score of the piece looks

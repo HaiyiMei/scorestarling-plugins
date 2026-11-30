@@ -8,6 +8,7 @@ Keep the musical judgment in [good-score.md](good-score.md) and operation contra
 
 - [Choose a round](#choose-a-round)
 - [Settle piano notation before rewriting](#settle-piano-notation-before-rewriting)
+- [Engrave piano details in MusicXML](#engrave-piano-details-in-musicxml)
 - [Keep the working set small](#keep-the-working-set-small)
 - [Use the right editing surface](#use-the-right-editing-surface)
 - [Handle added notes and timing](#handle-added-notes-and-timing)
@@ -81,6 +82,26 @@ rewrite is needed, inspect a representative phrase, its return and the ending lo
 the coherent round. Still read the complete score and proof every final page; these early checks
 prevent rework, not replace full coverage. Keep unresolved source notes explicit.
 
+## Engrave piano details in MusicXML
+
+- **Glissandos.** Verovio can draw pitched playback notes with `print-object="no"` as solid
+  black blobs. Strip artificial interpolated notes from the notation and keep clean anchor
+  notes with `gliss.` lines. Check the playback basis and compare the exported performance
+  before claiming it stayed the same. Verify the octave-shift stop's `<offset>` against the
+  final covered note or tie segment and check where the `8va` ends in the render.
+- **Cross-staff beams.** Use a shared `<voice>` and explicit `<stem>up</stem>` on the lower
+  staff and `<stem>down</stem>` on the upper. Give the staves room with `staff_spacing`
+  (try 12 to 16 via `edit_score` `layout`). When dense 32nd-note octaves or overlapping
+  right-hand melody collide with the beams or stems, write those beats in separate hands
+  with rests in each staff. Keep cross-staff beams on clean single-note beats.
+- **Mid-bar clefs.** Put `<attributes><clef>` inline in the target voice's note stream,
+  immediately before the affected note or complete chord. Avoid reaching the beat from
+  the bar start with `<forward>` or `<backup>`. Break beams at the change so the small
+  clef has room.
+- **Visual proof.** Inspect zoomed crops of ScoreStarling's saved pages or exported PDF,
+  including the affected beams, clefs, glissandos, pedal swaps and octave-shift ends.
+  A local MuseScore render cannot establish how ScoreStarling prints.
+
 ## Keep the working set small
 
 Discover tools by service namespace/name before reading their full schemas; descriptions may mention
@@ -107,6 +128,13 @@ when it expresses the requested music ([ABC reference](../../scorestarling-notat
 For an existing project, prefer `read_bars` and `write_bars` when exposed: compact ABC by default,
 or exact MusicXML measure elements when the edit needs them, with the same project and revision.
 They reuse the score's existing bar editor; keep boundary ties and inspect the saved result.
+`read_bars(format="abc")` can fail on mid-bar clefs with "These bars could not be written as ABC".
+On MCP, use `read_bars(format="musicxml")` or export the current `editing_copy` and save with
+`revise_score`. Web Starling's bar tools use ABC only. On Web Starling, or where a directory
+connector omits `read_bars`, use the sandbox route if exposed: `copy_to_sandbox`, edit the
+MusicXML with Python, `upload_link`, then `revise_score(sandbox_file_id=...)` against the original
+revision. Use `edit_score` for supported operations and `editing_copy` with `revise_score` for
+the rest when the host exposes those tools.
 Otherwise the remote `revise_score` contract requires MusicXML;
 keep that XML in a file and inspect scoped summaries. Do not call `create_score` with ABC merely
 to shorten a repair: it creates a separate project. Full XML is not needed just to read the notes,
@@ -199,7 +227,8 @@ added events; do not use a smaller note count or clean validation as an accuracy
 
 **Printed output.** After the last edit, read the current revision and page count. Inspect its printed pages
 with `review_score(check=proof)` where offered, continuing at `next_page` until finished. Otherwise use
-individual printed pages or the exported PDF. A measure excerpt reflows the passage and
+individual printed pages or the exported PDF. Inspect high-resolution crops of the dense regions
+on the saved ScoreStarling pages. A measure excerpt reflows the passage and
 cannot establish the saved page breaks. Check dense passages and page turns. Check accidentals,
 not only pitch numbers: MusicXML `pitch/alter` controls pitch, while a renderer may need an explicit
 `accidental` to print the sign. A natural pitch against a sharp/flat key signature needs a visible
@@ -228,7 +257,8 @@ python3 scripts/audit_musicxml.py AFTER.musicxml --before BEFORE.musicxml
 It uses only Python's standard library and accepts uncompressed MusicXML when that is the chosen
 editing format; do not convert a sufficient ABC workflow just to run it. It does not rewrite music,
 judge source accuracy, validate all MusicXML, or compare performance MIDI. Missing beams are review
-leads, not a universal requirement to group every four notes. Read only its reported scopes back into
+leads, not a universal requirement to group every four notes. Warnings for hidden pitched notes,
+cross-staff beams without stems and suspect mid-bar clefs identify passages for visual proof. Read only its reported scopes back into
 the model; inspect the printed page and exported MIDI for claims it cannot establish.
 
 Prefer notation layout controls to manual PDF rearrangement. If a delivery-only PDF layout is

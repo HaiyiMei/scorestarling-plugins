@@ -119,10 +119,17 @@ make without being asked is the host's call (in a chat app, [chat-hosts.md](chat
    climb above middle C (to E♭4, say) stay in the left hand. When each hand plays one note per
    eighth and one hand already has its agreed note on an eighth, an extra note on that same
    eighth belongs to the other hand, whatever a pitch split says. The audio may not settle which
-   hand plays what. Move notes between staves in the edited MusicXML copy, never by repitching
-   to imitate a staff move. Verify the sounding pitches and a playable allocation, and present
+   hand plays what. Move notes with `edit_score` `set_staff`, or edit MusicXML when the beam
+   needs to cross staves. Keep the sounding pitches and verify a playable allocation. Present
    uncertain hand choices as a proposed fingering ([keyboard
    notation](https://lilypond.org/doc/v2.24/Documentation/notation/common-notation-for-keyboards)).
+
+   For a cross-staff beam, give its notes a shared `<voice>`. Set `<stem>up</stem>` on the
+   lower staff and `<stem>down</stem>` on the upper staff. Increase `staff_spacing` with
+   `edit_score` `layout` (try 12 to 16) so kneed beams clear ledger-line noteheads. If fast
+   32nd-note octaves or simultaneous dense right-hand melody make triple beams or stems hit
+   noteheads, write those beats in separate hands with rests in each staff. Keep cross-staff
+   beaming where single-note beats read clearly.
 
 4. **Broken chords and repeated patterns.** Hear several cycles before assuming a pattern. An
    ascending arpeggio is not necessarily an Alberti bass, and a cadence can genuinely vary a

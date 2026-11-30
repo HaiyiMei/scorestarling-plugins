@@ -16,9 +16,10 @@ account downloads. In a chat app, how a file reaches the user is step 7 of
   [editing.md](editing.md#page-layout).
 - **Files:** apply the requested changes first, then re-read the current revision (after a
   proposal, the one the user accepted), validate it and call `export_score` for it.
-  For a print-ready delivery, inspect the actual exported PDF, including dense systems, pedal
-  changes, page bottoms and the ending. If the user will hand over an existing share link, check
-  that the viewer opens the saved revision.
+  For print-ready delivery, zoom into dense regions of ScoreStarling's actual exported PDF.
+  Check spacing, pedal changes, page bottoms and the ending at reading size. Overview thumbnails
+  and local MuseScore PDFs cannot verify this export. If the user will hand over an existing
+  share link, also check that the viewer opens the saved revision.
 
 | Wanted | `format` |
 | --- | --- |
