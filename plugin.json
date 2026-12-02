@@ -26,8 +26,10 @@
         "supportURL": "https://scorestarling.com/support",
         "privacyPolicyURL": "https://scorestarling.com/privacy",
         "termsOfServiceURL": "https://scorestarling.com/terms",
-        "composerIcon": "./assets/icon.png",
-        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/app-icon-512.png",
+        "composerIconDark": "./assets/app-icon-512.png",
+        "logo": "./assets/app-icon-512.png",
+        "logoDark": "./assets/app-icon-512.png",
         "defaultPrompt": [
           "Turn this recording or video into an editable score.",
           "Convert this sheet music image or PDF to MIDI and audio.",
