@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'skills/scorestarling-score/scripts/audit_musicxml.py'
@@ -35,6 +36,43 @@ class Audit(unittest.TestCase):
         path = self.folder / name
         path.write_text(body)
         return path
+
+    def test_count_chord_onsets_by_beat_and_skip_compound_meter(self):
+        pair = note('a', duration=4) + note('b', 'E', 4, '<chord/>') + note('c', duration=4)
+        body = score(pair + note('d', duration=4)).replace('16th', 'eighth')
+        body = body.replace('</attributes>', '<time><beats>3</beats><beat-type>4</beat-type></time></attributes>')
+        report, _ = helper.inspect(self.write('chords.musicxml', body))
+        self.assertEqual(report['summary']['pulse_groups'], 1)
+        self.assertEqual(report['summary']['isolated_short_onsets'], 1)
+        finding, = report['pulse_beam_findings']['examples']
+        self.assertEqual(finding['ids'], ['a', 'c'])
+        self.assertEqual(finding['review'], ['primary_xml'])
+        compound = body.replace('3</beats>', '6</beats>').replace('4</beat-type>', '8</beat-type>')
+        report, _ = helper.inspect(self.write('compound.musicxml', compound))
+        self.assertEqual(report['summary']['skipped_pulse_measures'], 1)
+        self.assertEqual(report['pulse_beam_findings']['count'], 0)
+
+    def test_check_svg_strokes_and_reject_mismatched_page_ids(self):
+        time = '<time><beats>3</beats><beat-type>4</beat-type></time>'
+        notes = ''.join(note(n).replace('</note>', f'<beam number="1">{mark}</beam>'
+                                        f'<beam number="2">{mark}</beam></note>')
+                        for n, mark in [('a', 'begin'), ('b', 'end')])
+        body = score(notes).replace('</attributes>', time + '</attributes>').replace('<measure ', '<measure id="m" ')
+        path = self.write('score.musicxml', body)
+        pages = self.folder / 'pages.zip'
+
+        def check(strokes, last='b'):
+            with ZipFile(pages, 'w') as archive:
+                archive.writestr('score-1.svg', '<svg><g class="measure" id="m"><g class="beam">'
+                                 f'{strokes}<g class="note" id="a"/><g class="note" id="{last}"/></g></g></svg>')
+            report, _ = helper.inspect(path, pages)
+            return report['pulse_beam_findings']['examples']
+
+        self.assertEqual(check('')[0]['review'], ['primary_page'])
+        self.assertEqual(check('<polygon/>')[0]['review'], ['secondary_page'])
+        self.assertEqual(check('<polygon/><polygon/>'), [])
+        with self.assertRaisesRegex(ValueError, 'Page IDs'):
+            check('<polygon/>', 'wrong')
 
     def test_beaming_is_a_scoped_advisory_not_a_musical_verdict(self):
         body = score(''.join(note(f'n{i}') for i in range(4)))

@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
 MAX_BYTES = 16 * 1024 * 1024
 
@@ -59,13 +60,94 @@ def check_beam(note, voice, staff, grace, active, warnings, location):
             })
 
 
-def inspect(path):
+def rendered_beams(root, path):
+    """Match the pitched heads and measures first, then compare only chord leaders."""
+    def members(node, name):
+        return (e for e in node.iter() if name in e.get('class', '').split())
+
+    notes = root.findall('part/measure/note')
+    leaders = {n.get('id') for n in notes if n.find('chord') is None}
+    expected = Counter(n.get('id') for n in notes if n.find('pitch') is not None)
+    bars = Counter(m.get('id') for m in root.findall('part/measure'))
+    drawn, measures, beams = Counter(), Counter(), Counter()
+    if len(root.findall('part')) != 1:
+        raise ValueError('Page comparison needs a single piano part')
+    with ZipFile(path) as archive:
+        pages = [f for f in archive.infolist() if f.filename.endswith('.svg')]
+        for page in pages:
+            with archive.open(page) as stream:
+                data = stream.read(MAX_BYTES + 1)
+            if len(data) > MAX_BYTES or b'<!ENTITY' in data.upper():
+                raise ValueError('Use SVG pages up to 16 MiB without entity declarations')
+            svg = ET.fromstring(data)
+            measures.update(e.get('id') for e in members(svg, 'measure'))
+            drawn.update(e.get('id') for e in members(svg, 'note'))
+            for beam in members(svg, 'beam'):
+                ids = frozenset(e.get('id') for e in members(beam, 'note')) & leaders
+                strokes = len(beam.findall('.//{*}polygon'))
+                if strokes:
+                    beams[ids] += strokes
+    if (not pages or None in expected or None in bars or measures != bars or drawn != expected
+            or any(count != 1 for count in (*expected.values(), *bars.values()))):
+        raise ValueError('Page IDs differ or are missing. Export both files from the same revision.')
+    return len(pages), beams
+
+
+def check_pulse(notes, drawn, counts, findings, location):
+    """Inspect contiguous short onsets in a single staff and voice, within each quarter."""
+    runs = []
+    end = None
+    for at, duration, note in sorted(notes, key=lambda row: row[0]):
+        if note.find('pitch') is None or not 0 < duration < 1:
+            continue
+        if note.find('time-modification') is not None or at + duration > int(at) + 1:
+            counts['skipped_short_onsets'] += 1
+            continue
+        if at != end or at == int(at):
+            runs.append((int(at) + 1, []))
+        runs[-1][1].append(note)
+        end = at + duration
+    for beat, run in runs:
+        if len(run) == 1:
+            counts['isolated_short_onsets'] += 1
+            continue
+        counts['pulse_groups'] += 1
+        ids = [n.get('id') for n in run]
+        problems = []
+        marks = [next((b.text for b in n.findall('beam') if b.get('number', '1') == '1'), None) for n in run]
+        if marks != ['begin'] + ['continue'] * (len(run) - 2) + ['end']:
+            problems.append('primary_xml')
+        strokes = drawn[frozenset(ids)] if drawn is not None else None
+        if strokes == 0:
+            problems.append('primary_page')
+        types = [n.findtext('type') for n in run]
+        if set(types) <= {'eighth', '16th'} and types.count('16th') >= 2:
+            short = [i for i, value in enumerate(types) if value == '16th']
+            if short[-1] - short[0] + 1 == len(short):
+                secondary = [run[i].findtext("beam[@number='2']") for i in short]
+                if secondary != ['begin'] + ['continue'] * (len(short) - 2) + ['end']:
+                    problems.append('secondary_xml')
+                if strokes == 1:
+                    problems.append('secondary_page')
+            else:
+                problems.append('review_hooks')
+        if problems:
+            findings.append({**location, 'beat': beat, 'ids': ids, 'review': problems})
+
+
+def inspect(path, pages=None):
     root = read(path)
     counts = Counter()
+    pulse_findings = []
+    drawn = None
+    if pages is not None:
+        counts['pages'], drawn = rendered_beams(root, pages)
+        counts['drawn_beams'] = len(drawn)
     unsafe, warnings, unbeamed, missing_ids = [], [], [], []
     attacks, ids = {}, set()
     for part in root.findall('part'):
         divisions = Fraction(1)
+        simple = False
         counts['parts'] += 1
         for measure in part.findall('measure'):
             counts['part_measures'] += 1
@@ -76,6 +158,10 @@ def inspect(path):
             cursor_jump = False
             for element in measure:
                 if element.tag == 'attributes':
+                    time = element.find('time')
+                    if time is not None:
+                        simple = (time.findtext('beats') in ('2', '3', '4') and time.findtext('beat-type') == '4'
+                                  and len(time.findall('beats')) == 1)
                     divisions = Fraction(element.findtext('divisions', str(divisions)))
                     if divisions <= 0:
                         raise ValueError('MusicXML divisions must be positive')
@@ -150,7 +236,11 @@ def inspect(path):
                         'voice': voice,
                         'grace': grace,
                     }
+            if not simple:
+                counts['skipped_pulse_measures'] += 1
             for (staff, voice), notes in lanes.items():
+                if simple:
+                    check_pulse(notes, drawn, counts, pulse_findings, {**location, 'staff': staff, 'voice': voice})
                 run, end = [], None
                 for at, duration, note in [*notes, (None, None, ET.Element('note'))]:
                     short = note.findtext('type') in ('16th', '32nd', '64th') and note.find('rest') is None
@@ -169,6 +259,7 @@ def inspect(path):
         'unsafe': examples(unsafe),
         'warnings': examples(warnings),
         'unbeamed_short_runs': examples(unbeamed),
+        'pulse_beam_findings': examples(pulse_findings),
         'attacks_without_ids': examples(missing_ids),
     }, attacks
 
@@ -191,16 +282,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('after', type=Path)
     parser.add_argument('--before', type=Path)
+    parser.add_argument('--pages', type=Path, help='Starling pages ZIP for the same single-part revision')
     args = parser.parse_args()
     try:
-        report, after = inspect(args.after)
+        report, after = inspect(args.after, args.pages)
         result = {'after': report, 'performance_verified': False, 'source_accuracy_verified': False}
         if args.before:
             baseline, before = inspect(args.before)
             result.update(before=baseline, changes=compare(before, after))
         print(json.dumps(result, ensure_ascii=False))
         return 1 if report['unsafe']['count'] or (args.before and baseline['unsafe']['count']) else 0
-    except (OSError, ET.ParseError, ValueError, KeyError, TypeError, ZeroDivisionError) as error:
+    except (OSError, BadZipFile, ET.ParseError, ValueError, KeyError, TypeError, ZeroDivisionError) as error:
         print(json.dumps({'audit_completed': False, 'error': str(error)}), file=sys.stderr)
         return 2
 

@@ -80,10 +80,11 @@ through every change to the transcription as it came.
   [refinement.md](references/refinement.md) before the first rewrite. Settle the source version,
   pulse and notation layout together. Review [written note values](references/good-score.md#written-note-values)
   across the requested scope, including parallel phrases. Check proposed note changes against the recording.
-- **Solo piano and video polish.** Use `review_score(check="watch")` on contrasting beats and
-  sections to verify which hand plays. Follow [refinement.md](references/refinement.md) for
-  cross-staff beams, inline clefs and glissandos, then proof zoomed passages on ScoreStarling's
-  saved pages.
+- **Solo piano.** Before the first handoff, follow the [piano checks](references/refinement.md#settle-piano-notation-before-rewriting).
+  Compare both hands across recurring figures, distinguish rolled chords from runs, and
+  check beams on the actual ScoreStarling pages. Use `review_score(check="watch")` on
+  contrasting beats when video is available. Check similar passages within the requested
+  scope whenever feedback identifies a pattern.
 - **Evidence, not verdicts.** Tool findings are leads to check. A clean validation, preserved
   MIDI, fewer notes or a tidier page do not prove the notes are right. Say what you checked and
   what still needs an ear.
