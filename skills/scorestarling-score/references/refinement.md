@@ -43,8 +43,9 @@ uncertain paid response, read that job before any retry. Do not equate model agr
 
 ## Settle piano notation before rewriting
 
-Use this when a piano draft needs more than a local correction. Before committing a rewrite, resolve
-the choices that would invalidate later engraving:
+Before the first piano handoff, check the requested scope. For a whole piece, map the
+sections, transitions and coda. Compare each recurring figure with its neighbors and returns.
+For a local request, use parallels as evidence and keep edits within scope.
 
 - **Version:** the supplied recording remains the source. A matching title, performer or watermark
   does not establish the same take or arrangement. Align a reference excerpt by its notes and rhythm;
@@ -64,6 +65,14 @@ the choices that would invalidate later engraving:
 - **Layout:** physical hands and printed staves are different choices. Follow an explicitly requested
   reference layout, including an interleaved figure on one staff. Otherwise keep musical roles and
   playable hand allocation; do not impose a middle-C split or move every high accompaniment note.
+- **Chords and hands.** Line up both staves by beat, including rests and tied notes. In a waltz
+  compare the bass and each answering chord separately. If a triad becomes a dyad, look for
+  the missing pitch in the other hand first. Trace held fingers, span and time to reach the
+  next position. A misplaced tone may need the accompaniment rhythm while a slur stays
+  with the melody. Check the player's hands before, at and after contact, allowing for video
+  offset. A pedal tail can sound like another attack. Preserve intentional changes of texture.
+  Propose inferred notes only with support from the source, harmony and parallel passages.
+  Identify these in the handoff.
 - **Reading:** distinguish independent voices from pedal overlap, and real ornaments or rolled chords
   from detection artifacts. Shortness alone does not justify deletion, grace-note conversion or
   shortening every sustain. Include voices, rests, ties and beams in the same correction round.
@@ -99,6 +108,13 @@ completion. A zero-issue structure check can still pass a plausible-looking but 
 
 ## Engrave piano details in MusicXML
 
+- **Rolls.** Compare onset spacing with the pulse and the player's gesture. For a single
+  swept chord, use one onset with `<arpeggiate/>` on the chord members. Leave simultaneous
+  blocks unmarked. Keep measured runs and distinct gestures separate.
+- **Beams.** Count an octave or chord as one onset. In simple triple time look for three
+  pairs of eighths. Encode the primary beam on each onset's leading note and check secondary
+  beams on sixteenths. Respect rests, syncopation, tuplets and compound meter. Review
+  isolated flags. A desktop engraver may supply beams missing on the ScoreStarling page.
 - **Glissandos.** Verovio can draw pitched playback notes with `print-object="no"` as solid
   black blobs. Strip artificial interpolated notes from the notation and keep clean anchor
   notes with `gliss.` lines. Check the playback basis and compare the exported performance
@@ -267,7 +283,14 @@ The read-only helper gives compact notation findings and optional before/after a
 
 ```sh
 python3 scripts/audit_musicxml.py AFTER.musicxml --before BEFORE.musicxml
+python3 scripts/audit_musicxml.py AFTER.musicxml --pages PAGES.zip
 ```
+
+For piano, pair the ID-bearing editing copy and the Starling pages ZIP exported from the
+same proposed or saved revision. The second command compares within-beat groups with drawn
+SVG beams in 2/4, 3/4 and 4/4. Review skipped rhythms and cross-staff writing by eye.
+Inspect every final page at reading size, including turns and isolated last systems.
+Check the separate print copy and credits too. Repeat after edits.
 
 It uses only Python's standard library and accepts uncompressed MusicXML when that is the chosen
 editing format; do not convert a sufficient ABC workflow just to run it. It does not rewrite music,
