@@ -103,6 +103,14 @@ through every change to the transcription as it came.
 
 ### What a change needs
 
+- When asked to check what was played, use `review_score(check="excerpt")` only if the tool
+  offers it and the host can play or analyze the owner's audio. Specify the current revision,
+  source and up to eight seconds. Use aligned measures for `recording` and `score`, or the
+  track's own start and end seconds for `performance`. Compare the same musical passage.
+  Say what you heard, measured or inferred. If you received only text or a picture, say so.
+  Check a suspected pitch against the written voices and waveform when available. A strong
+  overtone, an offset or a difference in balance alone cannot justify changing a note.
+
 - **Engraving only** (clefs, spelling, beams, voices and stems, rests, ties between the same
   notes, empty staves, labels): the page, and how a musician would write it, are evidence enough.
 - **The staff a note is on** follows its role (tune, figure, bass), never its pitch alone.

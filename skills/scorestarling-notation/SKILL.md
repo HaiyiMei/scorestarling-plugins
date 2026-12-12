@@ -150,6 +150,15 @@ Check clef, key, staff position, accidentals, grace notes and ties, with the pre
 bars. A structurally valid score or a model calling it “corrected” is not proof of source fidelity.
 Until those changes have been checked, report the remaining uncertainty rather than complete accuracy.
 
+## Listen alongside an existing score
+
+When the owner wants to hear an original alongside an imported score, use `attach_recording`
+if available. Supply the current revision and one owned source or authorized attachment.
+Use `role="performance"` for a separate take. Keep the existing score and its history.
+Check the first beat and tempo against the beginning, middle and end before describing the
+tracks as synchronized. For detailed listening, follow the
+[review steps](../scorestarling-score/SKILL.md#what-a-change-needs).
+
 ## Converting
 
 Once a score exists, `export_score` gives every other form of it. The formats, what each account
