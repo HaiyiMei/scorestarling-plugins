@@ -7,6 +7,21 @@ has its own evidence; decide what to change from it as "What a change needs" in
 [good-score.md](good-score.md); how to weigh each check's evidence and use the ready suggestions,
 in [review-tools.md](review-tools.md). Review and edits use no credits.
 
+## Spoken corrections
+
+Listen through the commentary and watch the cursor, selection, annotations and page turns
+together. When available, listen to the microphone and the computer audio separately. Check
+frames either side of “this one” and “all three”. Distinguish a clicked head, the chord it
+belongs to and a group that merely lit up. Separate complaints about playback or highlighting
+from changes to the music.
+
+Record each request against the version shown, printed bar (including a pickup), offset in
+quarter notes, staff, voice and pitches. Match those notes to the **current** revision before
+editing. Screen time includes pauses, repeats and seeks. Find the passage separately in the
+performance using its attacks and the player's hands. Treat a clear requested reading as the
+owner's choice. Say when a fresh attack is hard to hear. For a question or a suspected error,
+weigh the evidence first. Check each request again on the saved pages and in playback.
+
 ## 1. Read
 
 Read [good-score.md](good-score.md) once in the conversation
@@ -29,7 +44,15 @@ not the reply), giving places as bar:beat (9:3 is bar 9, beat 3):
 3. Follow each staff's figure bar by bar (a steady stream of eighths, a bass note at each
    change, a repeated chord rhythm) and note where it breaks off.
 4. Note the notes that fit no line: not the tune, not the figure, not the bass.
-5. Note where bar 1 starts and whether the opening is a pickup.
+5. Test the opening against the first strong bass and two returns before accepting a pickup.
+   Check the first complete bar of the motif as well as any lead-in. The printed pickup length
+   describes the current draft. It cannot prove where the player put the downbeat.
+
+For piano, put the picture of the first broken figure beside a complete cycle and its return.
+Request each span by measure if they fall on different pages. Trace the notes before, during
+and after the gap **across both staves**. Report a line that continues on the other staff
+separately from an attack missing from both. Keep evidence of each distinct problem in the
+reply, even if one correction has to wait.
 
 Keep the notes short and concrete. A made-up example: "Returns: opening phrase at 1:1, 17:1,
 25:3 (the others start on beat 1). Breaks: lower-staff eighths stop at 6:3-4 and 22:2. Strays:
@@ -73,10 +96,11 @@ sections, including wide arpeggios, at different bars or recording times. A hand
 to four bars applies only to the passages the frames confirm. A video page's pictures are fetched
 again the first time, which takes a few seconds; never fetch the recording or its video yourself
 (yt-dlp, a browser): `review_score` hears and watches the score's own. What a frame shows is
-evidence for staves and hands; pitches still come from listening. Act on it: `set_staff` the notes
-the frames show in the other hand (their struck IDs), one call per staff, and name the bars; a
-question about how a passage is played is answered with its bars and what the frames show, then
-that change.
+evidence for staves and hands. Check pitches by listening. When correcting the score, use
+`set_staff` for the struck IDs the frames clearly place in the other hand. Read back the
+result and trace the line again. When asked only for advice, describe the hand motion and
+offer the precise correction in that score, naming the notes, measures and destination staff.
+Leave a deliberate cross-staff figure intact.
 
 ## 4. Look
 

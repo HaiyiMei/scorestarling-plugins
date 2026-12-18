@@ -143,6 +143,12 @@ playback when available; report uncertainty and unverified exports explicitly.
 
 ## Preserve and audit source corrections
 
+For [narrated edits](../scorestarling-score/references/review.md#spoken-corrections), match the
+pointed notes to the current version. For repeated piano chords compare every tone, including
+the one inside the chord. For a local key change preserve the pitches and the next key.
+Check [both staves and returning figures](../scorestarling-score/references/refinement.md#settle-piano-notation-before-rewriting)
+in the saved score, with ties, octave lines and accidentals visible.
+
 For PDF/OCR drafts, prefer source-supported local edits over replacing correctly read music.
 Keep the original draft. If missing notes or ties require a `create_score` replacement, compare
 **all** pitch and rhythm changes between the new and old scores against enlarged original pages.

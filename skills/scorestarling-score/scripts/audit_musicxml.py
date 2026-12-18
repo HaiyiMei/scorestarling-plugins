@@ -135,6 +135,89 @@ def check_pulse(notes, drawn, counts, findings, location):
             findings.append({**location, 'beat': beat, 'ids': ids, 'review': problems})
 
 
+def pitch_value(pitch):
+    step = pitch.findtext('step')
+    semitone = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[step]
+    return 12 * (int(pitch.findtext('octave')) + 1) + semitone + Fraction(pitch.findtext('alter', '0'))
+
+
+def pitch_name(pitch):
+    alter = Fraction(pitch.findtext('alter', '0'))
+    sign = {-2: 'bb', -1: 'b', 0: '', 1: '#', 2: '##'}.get(alter, f'({alter})')
+    return pitch.findtext('step') + sign + pitch.findtext('octave')
+
+
+def chord_gaps(location, tones):
+    """Three consecutive attacks in one lane. Exclude rests, continuations and a handoff."""
+    lanes, held = defaultdict(lambda: defaultdict(list)), defaultdict(list)
+    for at, duration, staff, voice, note, value, tied in tones:
+        held[value].append((at, at + duration))
+        if not tied:
+            lanes[staff, voice][at].append((value, at + duration, note))
+    for (staff, voice), groups in lanes.items():
+        times = sorted(groups)
+        for left, at, right in zip(times, times[1:], times[2:]):
+            if right - left > 2:
+                continue
+            before, middle, after = groups[left], groups[at], groups[right]
+            if len(before) < 2 or len(before) != len(after) or len(before) != len(middle) + 1:
+                continue
+            if any(end != at for _, end, _ in before) or any(end != right for _, end, _ in middle):
+                continue
+            full = {p: n for p, _, n in before}
+            inside = {p for p, _, _ in middle}
+            if (len(full) != len(before) or full.keys() != {p for p, _, _ in after}
+                    or len(inside) != len(middle) or not inside < full.keys()):
+                continue
+            missing, = full.keys() - inside
+            if any(start <= at < end for start, end in held[missing]):
+                continue
+            yield {
+                **location, 'staff': staff, 'voice': voice, 'beat_offset': str(at),
+                'neighbors': [str(left), str(right)],
+                'missing': pitch_name(full[missing].find('pitch')),
+                'neighbor_chord': [pitch_name(full[p].find('pitch')) for p in sorted(full)],
+                'note_ids': [note.get('id') for _, _, note in middle],
+            }
+
+
+def spelling_runs(rows):
+    """A recurring contradiction of the signature is a place to listen for a cadence.
+
+    Count bars rather than repeated notes. Never derive a tonic, mode or change point
+    from accidentals. Separate staves with different signatures and stop at each change.
+    """
+    for (part, staff, start, fifths), bars in rows.items():
+        if abs(fifths) > 7:
+            continue
+        order = 'FCGDAEB' if fifths >= 0 else 'BEADGCF'
+        for step in order:
+            written = (1 if fifths > 0 else -1) if step in order[:abs(fifths)] else 0
+            for alter in (-1, 0, 1):
+                if alter == written:
+                    continue
+                run = []
+                for position, (index, number, pitches) in enumerate(bars):
+                    votes = pitches[step, alter]
+                    if not votes or pitches[step, written]:
+                        continue
+                    # Four bars in a six-bar phrase, not a flourish or one borrowed chord.
+                    if run and index - run[-1][0] > 2:
+                        run = []
+                    run.append((index, number, position))
+                    if len(run) < 4 or index - run[-4][0] > 5:
+                        continue
+                    a = run[-4][2]
+                    if sum(p[step, written] for _, _, p in bars[a:position + 1]) > 1:
+                        continue
+                    yield {
+                        'part': part, 'staff': staff, 'signature_from': start, 'fifths': fifths,
+                        'sample_bars': [n for _, n, _ in run[-4:]], 'step': step,
+                        'signature_alter': written, 'recurring_alter': alter,
+                    }
+                    break
+
+
 def inspect(path, pages=None):
     root = read(path)
     counts = Counter()
@@ -145,19 +228,32 @@ def inspect(path, pages=None):
         counts['drawn_beams'] = len(drawn)
     unsafe, warnings, unbeamed, missing_ids = [], [], [], []
     attacks, ids = {}, set()
+    gaps, signatures, spellings = [], [], defaultdict(list)
     for part in root.findall('part'):
         divisions = Fraction(1)
         simple = False
+        keys = {}
         counts['parts'] += 1
-        for measure in part.findall('measure'):
+        for index, measure in enumerate(part.findall('measure')):
             counts['part_measures'] += 1
             location = {'part': part.get('id'), 'measure': measure.get('number')}
             cursor, chord_at, boundary = Fraction(0), None, False
             lanes = defaultdict(list)
+            tones, spell = [], defaultdict(Counter)
             active_beams = {}
             cursor_jump = False
             for element in measure:
                 if element.tag == 'attributes':
+                    for key in element.findall('key'):
+                        staff = key.get('number')
+                        if staff is None:
+                            keys.clear()
+                        fifths = key.findtext('fifths')
+                        keys[staff] = (measure.get('number'), int(fifths) if fifths else None)
+                        signatures.append({
+                            **location, 'staff': staff or 'all', 'beat_offset': str(cursor),
+                            'fifths': keys[staff][1], 'mode': key.findtext('mode'),
+                        })
                     time = element.find('time')
                     if time is not None:
                         simple = (time.findtext('beats') in ('2', '3', '4') and time.findtext('beat-type') == '4'
@@ -220,14 +316,23 @@ def inspect(path, pages=None):
                     )
                     counts['grace_notes'] += grace
                     counts['tie_starts'] += element.find('tie[@type="start"]') is not None
-                    if pitch is None or element.find('tie[@type="stop"]') is not None:
+                    if pitch is None:
+                        continue
+                    value = pitch_value(pitch)
+                    tied = (element.find('tie[@type="stop"]') is not None
+                            or element.find('notations/tied[@type="stop"]') is not None)
+                    if not grace and at is not None and duration > 0:
+                        tones.append((at, duration, staff, voice, element, value, tied))
+                        if not tied:
+                            key_at, fifths = keys.get(staff, keys.get(None, (None, None)))
+                            if fifths is not None:
+                                spell[staff, key_at, fifths][pitch.findtext('step'), Fraction(pitch.findtext('alter', '0'))] += 1
+                    if tied:
                         continue
                     counts['pitched_attacks'] += 1
                     if not ident:
                         missing_ids.append(location)
                         continue
-                    semitone = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[pitch.findtext('step')]
-                    value = 12 * (int(pitch.findtext('octave')) + 1) + semitone + Fraction(pitch.findtext('alter', '0'))
                     attacks[ident] = {
                         'pitch': value,
                         'position': (part.get('id'), measure.get('number'), at),
@@ -236,6 +341,9 @@ def inspect(path, pages=None):
                         'voice': voice,
                         'grace': grace,
                     }
+            gaps.extend(chord_gaps(location, tones))
+            for (staff, start, fifths), pitches in spell.items():
+                spellings[part.get('id'), staff, start, fifths].append((index, measure.get('number'), pitches))
             if not simple:
                 counts['skipped_pulse_measures'] += 1
             for (staff, voice), notes in lanes.items():
@@ -260,6 +368,9 @@ def inspect(path, pages=None):
         'warnings': examples(warnings),
         'unbeamed_short_runs': examples(unbeamed),
         'pulse_beam_findings': examples(pulse_findings),
+        'repeated_chord_leads': examples(gaps),
+        'key_signatures': examples(signatures),
+        'spelling_leads': examples(list(spelling_runs(spellings))),
         'attacks_without_ids': examples(missing_ids),
     }, attacks
 

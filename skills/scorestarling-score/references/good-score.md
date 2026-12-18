@@ -209,9 +209,10 @@ make without being asked is the host's call (in a chat app, [chat-hosts.md](chat
 
 11. **Key, modulation and jianpu.** Use cadences, the bass, melodic direction and sustained
     tonal centres; fewer accidentals alone cannot decide the spelling, major or minor, or a
-    modulation. Accidentals that persist through a section after a new dominant seventh mean a
-    new key the signature misses: confirm it from the accidentals that recur and from where that
-    dominant resolves. Songs, anime and J-pop songs especially, often change key into the chorus
+    modulation. When accidentals persist after a new dominant seventh, check the resolution
+    and the whole phrase for a new key. A passing tonicization can keep the signature. Follow
+    the [section checks](refinement.md#settle-piano-notation-before-rewriting) at every return.
+    Songs, anime and J-pop songs especially, often change key into the chorus
     (often by a third) or at the last chorus ([Li 2026, anime-song
     modulation](https://www.mtosmt.org/issues/mto.26.32.1/mto.26.32.1.li.html)). `set_key`
     changes the key signature (notation only); `transpose_score` changes pitch. Full `jianpu`
