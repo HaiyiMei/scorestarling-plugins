@@ -65,14 +65,24 @@ For a local request, use parallels as evidence and keep edits within scope.
 - **Layout:** physical hands and printed staves are different choices. Follow an explicitly requested
   reference layout, including an interleaved figure on one staff. Otherwise keep musical roles and
   playable hand allocation; do not impose a middle-C split or move every high accompaniment note.
+- **Section keys.** Map the tonic and the written signature separately at every transition and
+  return. Trace persistent accidentals back to the phrase boundary. Confirm where the bass and
+  dominant resolve. A passing dominant or the raised leading note in minor can stay local.
+  For a modulation, preserve sounding pitches, set the key on both staves for just that section,
+  and retain the next change. Check cancellation signs, the first affected pitch in each octave
+  and ties arriving from the old key on the printed pages, including both sides of a system break.
 - **Chords and hands.** Line up both staves by beat, including rests and tied notes. In a waltz
   compare the bass and each answering chord separately. If a triad becomes a dyad, look for
   the missing pitch in the other hand first. Trace held fingers, span and time to reach the
   next position. A misplaced tone may need the accompaniment rhythm while a slur stays
   with the melody. Check the player's hands before, at and after contact, allowing for video
   offset. A pedal tail can sound like another attack. Preserve intentional changes of texture.
-  Propose inferred notes only with support from the source, harmony and parallel passages.
-  Identify these in the handoff.
+  Compare every pitch at each attack, including inner voices and octave doublings. For example,
+  C E G, C G, C E G invites checking the middle E. A tied E or an intentional thinner answer
+  needs no addition. Check similar gaps across the score, including across bar lines. A quiet
+  pitch a harmonic above the bass may be a real chord tone. Listen for its attack and compare
+  its role when the same voicing returns. Keep an uncertain tone out of bulk deletions.
+  Distinguish an explicit correction from a reconstruction supported by the take and parallels.
 - **Reading:** distinguish independent voices from pedal overlap, and real ornaments or rolled chords
   from detection artifacts. Shortness alone does not justify deletion, grace-note conversion or
   shortening every sustain. Include voices, rests, ties and beams in the same correction round.
@@ -285,6 +295,12 @@ The read-only helper gives compact notation findings and optional before/after a
 python3 scripts/audit_musicxml.py AFTER.musicxml --before BEFORE.musicxml
 python3 scripts/audit_musicxml.py AFTER.musicxml --pages PAGES.zip
 ```
+
+Read `repeated_chord_leads` as nearby attacks in one voice within a bar, with zero-based
+quarter-note offsets and MusicXML pitch names. Check the clef and any octave line on the page.
+Compare `spelling_leads` (a recurring conflict in four of six bars) with `key_signatures`.
+The first flagged accidental may come well after the change. These checks locate passages to
+review. They cannot choose a key, supply a missing attack or cover every variation.
 
 For piano, pair the ID-bearing editing copy and the Starling pages ZIP exported from the
 same proposed or saved revision. The second command compares within-beat groups with drawn

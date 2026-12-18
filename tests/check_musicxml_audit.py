@@ -37,6 +37,56 @@ class Audit(unittest.TestCase):
         path.write_text(body)
         return path
 
+    def test_chord_lead_finds_the_inner_note_at_a_fractional_offset_without_editing(self):
+        def triad(prefix):
+            return (note(prefix + 'c', 'C', 4) + note(prefix + 'e', 'E', 4, '<chord/>')
+                    + note(prefix + 'g', 'G', 4, '<chord/>'))
+
+        middle = note('dc', 'C') + note('dg', 'G', 2, '<chord/>')
+        body = score(note('lead', 'F') + triad('a') + middle + triad('b'))
+        path = self.write('chord.musicxml', body)
+        report, _ = helper.inspect(path)
+        self.assertEqual(report['repeated_chord_leads']['examples'], [{
+            'part': 'P1', 'measure': '1', 'staff': '1', 'voice': '1', 'beat_offset': '3/4',
+            'neighbors': ['1/4', '1'], 'missing': 'E4', 'neighbor_chord': ['C4', 'E4', 'G4'],
+            'note_ids': ['dc', 'dg'],
+        }])
+        self.assertEqual(report['unsafe']['count'], 0)
+        self.assertEqual(path.read_text(), body)
+        for variant in (
+            body.replace(middle, middle + note('de', 'E', 2, '<chord/>')),
+            body.replace(middle, middle + '<forward><duration>2</duration></forward>'),
+            body.replace(middle, middle.replace('<voice>1', '<voice>2')),
+            body.replace(middle, middle.replace('<pitch>', '<tie type="stop"/><pitch>')),
+            body.replace(triad('b'), triad('b').replace('<step>E', '<step>F')),
+            # The same E is sustained across that beat in another voice or the other hand.
+            *(body.replace('</measure>', '<backup><duration>12</duration></backup>'
+                           + note('e', 'E', 12).replace('<voice>1', '<voice>2').replace('<staff>1', f'<staff>{s}')
+                           + '</measure>') for s in (1, 2)),
+        ):
+            result, _ = helper.inspect(self.write('variant.musicxml', variant))
+            self.assertEqual(result['repeated_chord_leads']['count'], 0, variant)
+
+    def test_sustained_spelling_conflict_is_not_a_key_inference(self):
+        def audit(change='', rest=''):
+            bars = []
+            for i in range(5):
+                key = '<key><fifths>1</fifths><mode>major</mode></key>' if not i else change if i == 1 else ''
+                bars.append(f'<measure number="{i}"><attributes><divisions>8</divisions>{key}</attributes>'
+                            + note(str(i), 'F') + '</measure>')
+            body = '<score-partwise><part id="P1">' + rest.join(bars) + '</part></score-partwise>'
+            return helper.inspect(self.write('keys.musicxml', body))[0]
+
+        report = audit()
+        lead, = report['spelling_leads']['examples']
+        self.assertEqual((lead['sample_bars'], lead['step'], lead['recurring_alter']), (['0', '1', '2', '3'], 'F', 0))
+        self.assertNotIn('mode', lead)
+        corrected = audit('<key><fifths>0</fifths><mode>minor</mode></key>')
+        self.assertEqual(corrected['spelling_leads']['count'], 0)
+        self.assertEqual(corrected['key_signatures']['examples'][-1]['mode'], 'minor')
+        self.assertEqual(audit('<key number="2"><fifths>0</fifths></key>')['spelling_leads']['count'], 1)
+        self.assertEqual(audit(rest='<measure number="R"><note><rest/><duration>8</duration></note></measure>')['spelling_leads']['count'], 0)
+
     def test_count_chord_onsets_by_beat_and_skip_compound_meter(self):
         pair = note('a', duration=4) + note('b', 'E', 4, '<chord/>') + note('c', duration=4)
         body = score(pair + note('d', duration=4)).replace('16th', 'eighth')

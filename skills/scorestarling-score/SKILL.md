@@ -84,7 +84,13 @@ through every change to the transcription as it came.
   Compare both hands across recurring figures, distinguish rolled chords from runs, and
   check beams on the actual ScoreStarling pages. Use `review_score(check="watch")` on
   contrasting beats when video is available. Check similar passages within the requested
-  scope whenever feedback identifies a pattern.
+  scope whenever feedback identifies a pattern. Compare **each tone** at consecutive chord
+  attacks and map **each section's key** before accepting a global estimate. Inspect the
+  opening and a return on the page. Where a figure breaks, follow it onto the other staff
+  at that exact beat before calling a note missing. Report the bars that establish the break.
+- **Spoken corrections.** For a [screen recording](references/review.md#spoken-corrections),
+  follow the pointer with the narration. Locate the exact beats in the version shown.
+  Apply a clear requested reading even when the take is ambiguous, and say which it was.
 - **Evidence, not verdicts.** Tool findings are leads to check. A clean validation, preserved
   MIDI, fewer notes or a tidier page do not prove the notes are right. Say what you checked and
   what still needs an ear.
@@ -116,7 +122,9 @@ through every change to the transcription as it came.
 - **The staff a note is on** follows its role (tune, figure, bass), never its pitch alone.
 - **The meter, tempo or bar lines** can be rewritten keeping every played note (`set_meter`,
   `rewrite_rhythm`, `rebeat` for a wrong tracked beat, `rebar_pickup`) once the returning phrases
-  show them.
+  show them. When the user wants a playable score, follow a pulse or hand diagnosis through
+  to the actual edit and check it. If a consequential choice remains, give the exact bars and
+  proposed change with that question. A layout edit leaves a wrong beat or hand unresolved.
 - **Notes** (a missed note, an extra one, a pitch, a duration, a shifted passage) change what
   plays: they need evidence, and the user's acceptance unless they asked for the change.
 - Evidence is the recording, the video's frames, the score's own returning phrases and figures,
