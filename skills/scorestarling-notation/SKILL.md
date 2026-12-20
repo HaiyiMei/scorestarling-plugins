@@ -18,6 +18,11 @@ price, saved results and how files reach the user. Starling, the assistant insid
 is not such a chat app: its own instructions say those things and win where they differ from this
 skill, so it skips chat-hosts.md wherever a reference points there.
 
+**Existing score for performance or print:** For a full polish, a playing edition, or final
+proof, follow [publication preparation](../scorestarling-score/references/publication.md) before changing the score.
+Protect approved playing, map returns and check the actual files. In a file-only task stay
+on copies and use available local tools. Report any missing evidence or untested host.
+
 ## Notation visible in a video
 
 The goal is the requested editable score in ScoreStarling from one user request. Decide from accessible

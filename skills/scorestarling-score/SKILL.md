@@ -19,6 +19,11 @@ own instructions say those things and win where they differ from this skill, so 
 chat-hosts.md wherever a reference points there. Open the other references when a section below
 sends you there; read them once and retain the relevant decisions instead of loading the whole library.
 
+**Existing score for performance or print:** For a full polish, a playing edition, or final
+proof, follow [publication preparation](references/publication.md) before changing the score.
+Protect approved playing, map returns and check the actual files. In a file-only task stay
+on copies and use available local tools. Report any missing evidence or untested host.
+
 ## Choose how to transcribe
 
 When the title, filename or link identifies a piece, start [looking for the source](references/research.md)
