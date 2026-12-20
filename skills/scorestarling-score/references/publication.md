@@ -16,6 +16,12 @@ hands or all relevant parts. Keep a small private table for the decisions that c
 | --- | --- | --- | --- |
 | Bass entrance after the refrain, second visit | Hold the lower note through the handoff | Written tie and source release | Inspect both voices and played release |
 
+Agree the role and audience from the supplied brief. Engraving a composer's written draft,
+transcribing a performance and arranging music are different credits. Check the authorized
+wording, placement, edition and any required review notice on each page. Preserve the composer.
+If the host has no matching credit or footer field, report that limit and use the appropriate
+metadata or print layer. Never put administrative text in a playing direction.
+
 Use IDs plus musical anchors and old/new bar numbers. Separate what was heard, what is written,
 what the player requested and your editorial choices. On a new base, compare affected decisions
 before carrying them forward. A later user edit may be deliberate. Report conflicts and preserve
@@ -34,7 +40,8 @@ the newer intent. Recheck the table after structural changes and in the final fi
 3. Count the pulse through transitions and their returns. Test plausible bar lines against
    subdivisions, accompaniment, bass changes and accents. Check attack positions **inside**
    the bar. Reciprocal changes of tempo and duration can keep total time while moving notes.
-   A historical MIDI grid cannot establish an accent heard on a recording. Prefer the least
+   Compare against the earliest authorized source as well as the previous revision. Distinguish
+   audio, historical MIDI and current notation. A historical MIDI grid cannot establish an accent heard on a recording. Prefer the least
    disruptive supported reading and state uncertainty. See [musical checks](good-score.md).
 4. Trace each hand, including handoffs. For every restruck key, compare the written release
    in **both** hands with the next attack, even if playback cuts the hold automatically.
@@ -72,10 +79,15 @@ touch a digit even if the tie is complete in the file. After reflow check neighb
 - Reopen the actual deliverables. Walk the printed route, then compare it with the played
   sequence in each target reader available. Check start, each visit, release into the next
   section and final stop. Compare pitches, timing, releases, velocities, tempo and controls
-  per visit. Explain intended differences and investigate other changes. If a jump renders
+  per visit. Compare simultaneous chord members without assuming a serialization order.
+  Preserve order-sensitive note-offs on the same key. Check exit tempo after each jump.
+  Explain intended differences and investigate other changes. If a jump renders
   but fails on import, verify a native repair or an unfolded copy. Name the reader and limitation.
 - Close only on checked scope. Record for each file its base, derivation, checks, unresolved
   items and result (verified, failed or untested). A clean structure check, matching attack
   count or one working player cannot certify another artifact. Keep prior handoffs immutable.
-  Validate package contents against the final files. Recheck changed artifacts after any fix.
+  Reopen files from the final package and compare them with the approved outputs. When sharing
+  is requested and authorized, check the actual viewer separately from the workspace and PDF.
+  Verify glyphs and playback as a recipient, including restrictions on source recordings, history,
+  copying and edits. Do not publish a link or widen access for a test. Recheck changed artifacts after any fix.
   Tell the player which copy to use, what changed and what remains uncertain.
