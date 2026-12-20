@@ -54,7 +54,9 @@ Check whether a hand is free at each physical turn. For a spread, say when both 
 visible. Zoom in place on every system boundary, dense stack, change of clef or meter, repeat,
 landing, final chord and ending. Follow wedges, dynamics, fermatas, tuplets and ties across
 staves. Inspect both the saved page and any separate native engraving. An excerpt may reflow.
-After reflow check neighboring systems again.
+Trace every tie across changes of meter, key or clef into the destination head. At playing
+size and on enlarged crops, verify clearance from the new symbols on both staves. A curve can
+touch a digit even if the tie is complete in the file. After reflow check neighboring systems again.
 
 ## Proof before calling it ready
 
@@ -62,6 +64,11 @@ After reflow check neighboring systems again.
   pages and the [proof brief](reader.md) first. Keep source, prior corrections, answer keys
   and the editor's explanations out of that pass. Then compare findings with the decision
   table and source. Otherwise do a separate page-first self-check and label it as such.
+- Close the review loop on a new copy. Match each finding to the page, source and intended
+  performance. Fix confirmed in-scope defects, render again and compare the same locations.
+  For intentional or uncertain items record the reason and residual risk. A hand instruction
+  alone cannot fix a conflicting note-off. Distinguish player instructions, written durations
+  and playback, and preserve the approved version if a proposed correction changes the sound.
 - Reopen the actual deliverables. Walk the printed route, then compare it with the played
   sequence in each target reader available. Check start, each visit, release into the next
   section and final stop. Compare pitches, timing, releases, velocities, tempo and controls
